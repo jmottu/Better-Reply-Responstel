@@ -41,6 +41,7 @@ async function findEmailAddresses() {
   const isNoReply = (email) =>
     /^(.*[._-])?(do[._-]?not|no)[._-]?reply([._+-].*)?@/i.test(email);
 
+  /*
   let ccEmails = [];
   if (fullMessage.headers.cc?.[0].match(emailPattern) != null) {
     ccEmails =
@@ -70,6 +71,18 @@ async function findEmailAddresses() {
   } else {
     replyToEmails = [];
   }
+  */
+
+  const extractHeaders = (header) => {
+    const valHeader = header?.[0];
+    if (!valHeader) return []; //preventing match to crash on an empty valHeader
+    const matches = valHeader.match(emailPattern);
+    return matches ? matches.map((eachAddressFound) => eachAddressFound.toLowerCase()).filter((currentAddressFound) => !isNoReply(currentAddressFound)) : [];
+  };
+
+  const ccEmails = extractHeaders(fullMessage.headers.cc);
+  const toEmails = extractHeaders(fullMessage.headers.to);
+  const replyToEmails = extractHeaders(fullMessage.headers["reply-to"]);
 
   let part = "";
   // If there are no inline text parts, use nothing
@@ -525,11 +538,14 @@ browser.menus.onShown.addListener(async () => {
   }
 });
 
+/**
+ * Useless if we clean onShown, which is necessary
 // Add a listener for the menus.onHidden event
 browser.menus.onHidden.addListener(async () => {
   // Remove all menu items when the menu is hidden
   await removeAllMenuItems();
 });
+*/
 
 // Create a context menu item
 (async () => {
